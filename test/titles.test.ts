@@ -118,3 +118,9 @@ test("buildTitlePrompt embeds the transcript and constraints", () => {
   assert.match(prompt, /NEVER respond to questions/)
   assert.match(prompt, /User: hello/)
 })
+
+test("buildTitlePrompt adds a language rule unless auto", () => {
+  assert.match(buildTitlePrompt("User: hello", "Russian"), /- Write the title in Russian\./)
+  assert.doesNotMatch(buildTitlePrompt("User: hello", "auto"), /Write the title in/)
+  assert.doesNotMatch(buildTitlePrompt("User: hello", " AUTO "), /Write the title in/)
+})

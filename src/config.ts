@@ -25,8 +25,8 @@ export interface RetitleConfig {
   titleMaxLength: number
   /** Minimum transcript text (code blocks excluded) before a title is generated. */
   minPromptLength: number
-  /** Language for generated titles (e.g. `"Russian"`), or null to let the model choose. */
-  titleLanguage: string | null
+  /** Language for generated titles (e.g. `"Russian"`), or `"auto"` to let the model choose. */
+  titleLanguage: string
   /**
    * Where the `/retitle-*` commands are registered.
    *
@@ -65,7 +65,7 @@ export const defaultConfig: RetitleConfig = {
   builtinGraceMs: DEFAULT_BUILTIN_GRACE_MS,
   model: null,
   titleMaxLength: 60,
-  titleLanguage: null,
+  titleLanguage: "auto",
   minPromptLength: 10,
   commandSurface: "auto",
   debug: false,
@@ -106,9 +106,10 @@ export function normalizeConfig(raw: unknown): PartialConfig {
   if (typeof r.titleMaxLength === "number" && r.titleMaxLength > 0) {
     out.titleMaxLength = Math.floor(r.titleMaxLength)
   }
-  if (r.titleLanguage === null) out.titleLanguage = null
+  if (r.titleLanguage === null) out.titleLanguage = "auto"
   else if (typeof r.titleLanguage === "string" && r.titleLanguage.trim()) {
-    out.titleLanguage = r.titleLanguage.trim()
+    const language = r.titleLanguage.trim()
+    out.titleLanguage = language.toLowerCase() === "auto" ? "auto" : language
   }
   if (typeof r.minPromptLength === "number" && r.minPromptLength >= 0) {
     out.minPromptLength = Math.floor(r.minPromptLength)

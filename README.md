@@ -51,7 +51,7 @@ array in `opencode.json(c)` and pass settings under `options`:
         "builtinGraceMs": 120000,      // ms after the title response that the rename stays attributable
         "model": null,                 // "providerID/modelID" or "providerID/modelID#variant"; null = the session's model
         "titleMaxLength": 60,
-        "titleLanguage": null,         // e.g. "Russian"; null lets the model choose
+        "titleLanguage": "auto",       // "auto" lets the model choose; or e.g. "Russian"
         "minPromptLength": 10,         // skip when there is too little transcript text
         "commandSurface": "auto",      // "auto" (any client), "tui", or "server"
         "debug": false                 // log decisions to the OpenCode log
@@ -78,6 +78,11 @@ before the plugin runs, with the project overriding the global.
   now. Use this when you renamed a session by hand and want automatic retitling
   back. If no title can be generated, the result reports the reason (for example,
   not enough transcript text or a subagent session).
+- `/retitle-language <language|auto>` — set the title language for this session.
+  `auto` lets the model choose the language from the conversation; a language
+  name such as `Russian` adds a rule to the title prompt. Without an argument it
+  reports the current language. The change applies on the next retitle; no model
+  is called immediately.
 
 Both commands make no model call unless `/retitle-enable` actually generates a
 title.

@@ -16,6 +16,8 @@ export interface SessionState {
   pendingTurns: boolean
   /** A subagent/child session: it inherits its parent's title and is never retitled. */
   child: boolean
+  /** Per-session title language override (`"auto"` resets to automatic). */
+  language?: string
   /** Epoch ms of the last write, used for pruning. */
   updated: number
 }
@@ -96,6 +98,9 @@ function normalizeState(value: SessionState): SessionState {
     ...value,
     pendingTurns: value.pendingTurns === true,
     child: value.child === true,
+    ...(typeof value.language === "string" && value.language.trim()
+      ? { language: value.language.trim() }
+      : {}),
   }
 }
 
@@ -172,6 +177,7 @@ export class StateStore {
           cached.pendingTurns = cached.pendingTurns || stored.pendingTurns
           if (stored.lastWrite !== undefined) cached.lastWrite = stored.lastWrite
           if (stored.baseline !== undefined) cached.baseline = stored.baseline
+          if (stored.language !== undefined) cached.language = stored.language
         } else {
           Object.assign(cached, stored)
         }
@@ -245,6 +251,7 @@ export class StateStore {
       updated: state.updated,
       ...(state.lastWrite === undefined ? {} : { lastWrite: state.lastWrite }),
       ...(state.baseline === undefined ? {} : { baseline: state.baseline }),
+      ...(state.language === undefined ? {} : { language: state.language }),
     })
 
     this.writes += 1

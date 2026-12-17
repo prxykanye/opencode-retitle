@@ -104,6 +104,11 @@ test("loadConfig applies defaults, then plugin options", () => {
   assert.equal(config.onFork, false)
   assert.equal(config.titleMaxLength, 12)
   assert.equal(config.onCompaction, defaultConfig.onCompaction)
+  assert.equal(config.titleLanguage, "auto")
+
+  assert.equal(loadConfig({ options: { titleLanguage: "Russian" } }).titleLanguage, "Russian")
+  assert.equal(loadConfig({ options: { titleLanguage: " AUTO " } }).titleLanguage, "auto")
+  assert.equal(loadConfig({ options: { titleLanguage: null } }).titleLanguage, "auto")
 })
 
 test("loadConfig falls back to defaults with no options", () => {

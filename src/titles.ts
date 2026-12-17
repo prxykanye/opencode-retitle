@@ -70,13 +70,14 @@ export function condenseTranscript(
 
 /** Prompt asking a model for a single short title. */
 export function buildTitlePrompt(transcript: string, language?: string | null): string {
+  const chosen = typeof language === "string" ? language.trim() : ""
   const rules = [
     "- 3 to 8 words, a single line.",
     "- Plain text only: no quotes, no markdown, no trailing punctuation.",
     "- Describe the main objective or topic of the conversation.",
     "- NEVER respond to questions, just generate a title for the conversation.",
   ]
-  if (language) rules.push(`- Write the title in ${language}.`)
+  if (chosen && chosen.toLowerCase() !== "auto") rules.push(`- Write the title in ${chosen}.`)
   return [
     "Generate a short title for the conversation below.",
     "Rules:",

@@ -169,7 +169,8 @@ test("formatStatus is short and plain text", () => {
   assert.match(text, /^Title origin: manual \/ external$/m)
   assert.match(text, /^Retitling: paused \(run \/retitle-enable\)$/m)
   assert.match(text, /^Turns since retitle: 4 of 5$/m)
-  assert.equal(text.split("\n").length, 3)
+  assert.match(text, /^Language: Auto$/m)
+  assert.equal(text.split("\n").length, 4)
 })
 
 test("formatStatus reports only changed config", () => {
@@ -179,6 +180,20 @@ test("formatStatus reports only changed config", () => {
     "Some title",
   )
   assert.match(text, /^Config: turns=9 model=anthropic\/claude-sonnet-4-5 surface=server$/m)
+})
+
+test("setLanguage overrides the prompt language per session", async () => {
+  const harness = createCoordinator({ config: { minPromptLength: 0 } })
+
+  await harness.coordinator.setLanguage("ses_lang", "Russian")
+  assert.equal((await harness.coordinator.inspect("ses_lang")).language, "Russian")
+
+  await harness.coordinator.retitle("ses_lang", "manual-enable")
+  assert.match(harness.prompts.at(-1) ?? "", /- Write the title in Russian\./)
+
+  await harness.coordinator.setLanguage("ses_lang", "auto")
+  await harness.coordinator.retitle("ses_lang", "manual-enable")
+  assert.doesNotMatch(harness.prompts.at(-1) ?? "", /Write the title in/)
 })
 
 test("inspect does not initialize, read the title, or persist state", async () => {

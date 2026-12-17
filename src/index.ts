@@ -159,6 +159,25 @@ export default Plugin.define({
       return { summary: text, text }
     }
 
+    const languageReport = async (
+      sessionID: string,
+      raw?: string,
+    ): Promise<{ summary: string; text: string }> => {
+      const requested = typeof raw === "string" ? raw.trim() : ""
+      if (!requested) {
+        const state = await coordinator.inspect(sessionID)
+        const effective = state.language ?? config.titleLanguage
+        const display = effective.toLowerCase() === "auto" ? "Auto" : effective
+        const text = `Title language: ${display}.\nUsage: /retitle-language <language|auto>`
+        return { summary: `Title language: ${display}`, text }
+      }
+      const language = requested.toLowerCase() === "auto" ? "auto" : requested
+      await coordinator.setLanguage(sessionID, language)
+      const display = language === "auto" ? "Auto" : language
+      const text = `Title language set to ${display} for this session.`
+      return { summary: text, text }
+    }
+
     await ctx.rpc.register(RetitleRpc, {
       status: async (input) => {
         const { sessionID } = input as { sessionID: string }
@@ -167,6 +186,10 @@ export default Plugin.define({
       enable: async (input) => {
         const { sessionID } = input as { sessionID: string }
         return { text: (await enableReport(sessionID)).text }
+      },
+      language: async (input) => {
+        const { sessionID, language } = input as { sessionID: string; language?: string }
+        return { text: (await languageReport(sessionID, language)).text }
       },
     })
 
@@ -196,6 +219,24 @@ export default Plugin.define({
           description: "Clear a manual-rename pause and retitle this session now",
           execute: async ({ sessionID }) => {
             const report = await enableReport(sessionID)
+            await ctx.session.synthetic({
+              sessionID,
+              description: report.summary,
+              text: report.text,
+              metadata: { source: NOTICE_SOURCE },
+              resume: false,
+            })
+          },
+        })
+        editor.add({
+          name: "retitle-language",
+          description: "Set the title language for this session (language name or auto)",
+          execute: async (input) => {
+            const { sessionID, prompt } = input as {
+              sessionID: string
+              prompt?: { text?: string }
+            }
+            const report = await languageReport(sessionID, prompt?.text)
             await ctx.session.synthetic({
               sessionID,
               description: report.summary,

@@ -224,6 +224,14 @@ export class RetitleCoordinator {
     await store.save(sessionID, state)
   }
 
+  /** Set the per-session title language override (`"auto"` or a language name). */
+  async setLanguage(sessionID: string, language: string): Promise<SessionState> {
+    const state = await this.ensureInitialized(sessionID)
+    state.language = language
+    await this.deps.store.save(sessionID, state)
+    return state
+  }
+
   /** Clear the manual-rename lock and retitle immediately. */
   async enable(sessionID: string): Promise<{ wasLocked: boolean; outcome: RetitleOutcome }> {
     const state = await this.ensureInitialized(sessionID)
@@ -315,7 +323,7 @@ export class RetitleCoordinator {
 
     const raw = await this.deps.generateTitle({
       model,
-      prompt: buildTitlePrompt(transcript.text, config.titleLanguage),
+      prompt: buildTitlePrompt(transcript.text, state.language ?? config.titleLanguage),
     })
     const title = sanitizeTitle(raw, config.titleMaxLength)
     if (!title) {
@@ -476,7 +484,7 @@ function describeConfig(config: RetitleConfig): string | undefined {
   if (config.model !== defaultConfig.model) parts.push(`model=${config.model ?? "session"}`)
   if (config.titleMaxLength !== defaultConfig.titleMaxLength) parts.push(`max=${config.titleMaxLength}`)
   if (config.titleLanguage !== defaultConfig.titleLanguage) {
-    parts.push(`language=${config.titleLanguage ?? "auto"}`)
+    parts.push(`language=${config.titleLanguage}`)
   }
   if (config.minPromptLength !== defaultConfig.minPromptLength) parts.push(`min=${config.minPromptLength}`)
   if (config.commandSurface !== defaultConfig.commandSurface) parts.push(`surface=${config.commandSurface}`)
@@ -497,10 +505,12 @@ export function formatStatus(
     child?: boolean
     lastWrite?: string
     baseline?: string
+    language?: string
   },
   config: RetitleConfig,
   currentTitle?: string,
 ): string {
+  const language = state.language ?? config.titleLanguage
   const lines = [
     `Title origin: ${titleOrigin(state, currentTitle)}`,
     state.child
@@ -509,6 +519,7 @@ export function formatStatus(
         ? "Retitling: paused (run /retitle-enable)"
         : "Retitling: active",
     `Turns since retitle: ${state.turns}${config.turns > 0 ? ` of ${config.turns}` : ""}`,
+    `Language: ${language.toLowerCase() === "auto" ? "Auto" : language}`,
   ]
 
   if (state.forkPending) lines.push("Fork pending: yes")

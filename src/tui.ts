@@ -14,6 +14,10 @@ interface RetitleClient {
     input: { sessionID: string },
     options: { location: Location },
   ): Promise<RetitleTextResult>
+  language(
+    input: { sessionID: string; language?: string },
+    options: { location: Location },
+  ): Promise<RetitleTextResult>
 }
 
 /**
@@ -122,6 +126,23 @@ export default Plugin.define({
             run("Enable", async (sessionID) =>
               retitleClient().enable(
                 { sessionID },
+                { location: await currentLocation(sessionID) },
+              ),
+            ),
+        },
+        {
+          id: "retitle.language",
+          title: "Retitle: set title language",
+          description: "Set the title language for this session (language name or auto)",
+          group: "Retitle",
+          slash: { name: "retitle-language", arguments: true },
+          run: (input) =>
+            run("Language", async (sessionID) =>
+              retitleClient().language(
+                {
+                  sessionID,
+                  ...(input !== undefined && input.trim() ? { language: input.trim() } : {}),
+                },
                 { location: await currentLocation(sessionID) },
               ),
             ),

@@ -7,6 +7,16 @@ const sessionInput = {
   additionalProperties: false,
 }
 
+const languageInput = {
+  type: "object",
+  properties: {
+    sessionID: { type: "string" },
+    language: { type: "string" },
+  },
+  required: ["sessionID"],
+  additionalProperties: false,
+}
+
 const textOutput = {
   type: "object",
   properties: { text: { type: "string" } },
@@ -24,6 +34,7 @@ export const Retitle = Rpc.define({
   methods: {
     status: { input: sessionInput, output: textOutput },
     enable: { input: sessionInput, output: textOutput },
+    language: { input: languageInput, output: textOutput },
   },
   events: {},
 })
