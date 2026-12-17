@@ -315,7 +315,7 @@ export class RetitleCoordinator {
 
     const raw = await this.deps.generateTitle({
       model,
-      prompt: buildTitlePrompt(transcript.text),
+      prompt: buildTitlePrompt(transcript.text, config.titleLanguage),
     })
     const title = sanitizeTitle(raw, config.titleMaxLength)
     if (!title) {
@@ -475,6 +475,9 @@ function describeConfig(config: RetitleConfig): string | undefined {
   }
   if (config.model !== defaultConfig.model) parts.push(`model=${config.model ?? "session"}`)
   if (config.titleMaxLength !== defaultConfig.titleMaxLength) parts.push(`max=${config.titleMaxLength}`)
+  if (config.titleLanguage !== defaultConfig.titleLanguage) {
+    parts.push(`language=${config.titleLanguage ?? "auto"}`)
+  }
   if (config.minPromptLength !== defaultConfig.minPromptLength) parts.push(`min=${config.minPromptLength}`)
   if (config.commandSurface !== defaultConfig.commandSurface) parts.push(`surface=${config.commandSurface}`)
   if (config.debug !== defaultConfig.debug) parts.push(`debug=${config.debug}`)

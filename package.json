@@ -1,17 +1,17 @@
 {
   "name": "opencode-retitle",
-  "version": "0.4.1",
+  "version": "0.4.1-fork.1",
   "description": "Keep OpenCode session titles meaningful: regenerate them after N turns, after compaction, and after the first response in a forked session.",
   "type": "module",
   "license": "MIT",
   "author": "Cardin Lee",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cardin/opencode-retitle.git"
+    "url": "git+https://github.com/prxykanye/opencode-retitle.git"
   },
-  "homepage": "https://github.com/cardin/opencode-retitle#readme",
+  "homepage": "https://github.com/prxykanye/opencode-retitle#readme",
   "bugs": {
-    "url": "https://github.com/cardin/opencode-retitle/issues"
+    "url": "https://github.com/prxykanye/opencode-retitle/issues"
   },
   "keywords": [
     "opencode",

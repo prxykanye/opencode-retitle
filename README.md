@@ -51,6 +51,7 @@ array in `opencode.json(c)` and pass settings under `options`:
         "builtinGraceMs": 120000,      // ms after the title response that the rename stays attributable
         "model": null,                 // "providerID/modelID" or "providerID/modelID#variant"; null = the session's model
         "titleMaxLength": 60,
+        "titleLanguage": null,         // e.g. "Russian"; null lets the model choose
         "minPromptLength": 10,         // skip when there is too little transcript text
         "commandSurface": "auto",      // "auto" (any client), "tui", or "server"
         "debug": false                 // log decisions to the OpenCode log
